@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // IntPtr returns a pointer to the given int value.
@@ -69,4 +70,29 @@ func jsonFieldNames(v any) []string {
 		}
 	}
 	return names
+}
+
+// EpochMillis is a Unix time in milliseconds. The controller returns it as a
+// JSON number from GET, but as an RFC 3339 string (second precision) in some
+// PUT responses, such as setting/mgmt's x_ssh_keys.
+type EpochMillis int64
+
+func (e *EpochMillis) UnmarshalJSON(data []byte) error {
+	var n int64
+	if err := json.Unmarshal(data, &n); err == nil {
+		*e = EpochMillis(n)
+		return nil
+	}
+
+	var s string
+	if err := json.Unmarshal(data, &s); err == nil {
+		t, err := time.Parse(time.RFC3339, s)
+		if err != nil {
+			return fmt.Errorf("EpochMillis: cannot parse %q as RFC 3339: %w", s, err)
+		}
+		*e = EpochMillis(t.UnixMilli())
+		return nil
+	}
+
+	return fmt.Errorf("EpochMillis: cannot unmarshal %s", string(data))
 }

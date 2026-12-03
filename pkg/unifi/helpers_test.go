@@ -127,3 +127,29 @@ func TestFlexIntPtr(t *testing.T) {
 		t.Errorf("got %d, want 42", *result)
 	}
 }
+
+func TestEpochMillis_UnmarshalJSON(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   string
+		want    EpochMillis
+		wantErr bool
+	}{
+		{"number", `1796273286494`, 1796273286494, false},
+		{"RFC 3339 string", `"2026-12-03T04:48:06Z"`, 1796273286000, false},
+		{"other string", `"yesterday"`, 0, true},
+		{"bool", `true`, 0, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var e EpochMillis
+			err := json.Unmarshal([]byte(tt.input), &e)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("err = %v, wantErr %v", err, tt.wantErr)
+			}
+			if e != tt.want {
+				t.Errorf("got %d, want %d", e, tt.want)
+			}
+		})
+	}
+}
