@@ -1186,6 +1186,14 @@ func TestSettingMgmtSSHKeysJSON(t *testing.T) {
 		t.Fatalf("got %+v, want [%+v]", s.XSSHKeys, want)
 	}
 
+	putResponse := `{"key":"mgmt","x_ssh_keys":[{"name":"Drew","type":"ssh-rsa","key":"AAAAB3Nza","date":"2026-12-03T04:48:06Z"}]}`
+	if err := json.Unmarshal([]byte(putResponse), &s); err != nil {
+		t.Fatalf("unmarshal PUT response: %v", err)
+	}
+	if got, want := s.XSSHKeys[0].Date, EpochMillis(1796273286000); got != want {
+		t.Errorf("PUT response date: got %d, want %d", got, want)
+	}
+
 	out, err := json.Marshal(SettingMgmt{Key: "mgmt"})
 	if err != nil {
 		t.Fatalf("marshal: %v", err)

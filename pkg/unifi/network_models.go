@@ -1977,14 +1977,14 @@ type SettingMgmt struct {
 }
 
 // SettingMgmtSSHKey is an SSH public key the controller pushes to its devices.
-// Date (epoch milliseconds) and Fingerprint are set by the controller.
+// Date and Fingerprint are set by the controller.
 type SettingMgmtSSHKey struct {
-	Name        string `json:"name"`
-	Type        string `json:"type"`
-	Key         string `json:"key"`
-	Comment     string `json:"comment,omitempty"`
-	Date        int64  `json:"date,omitempty"`
-	Fingerprint string `json:"fingerprint,omitempty"`
+	Name        string      `json:"name"`
+	Type        string      `json:"type"`
+	Key         string      `json:"key"`
+	Comment     string      `json:"comment,omitempty"`
+	Date        EpochMillis `json:"date,omitempty"`
+	Fingerprint string      `json:"fingerprint,omitempty"`
 }
 
 // SettingRadius represents RADIUS server settings for a UniFi site.
