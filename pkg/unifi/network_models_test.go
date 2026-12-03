@@ -1175,6 +1175,34 @@ func TestSettingMgmtValidate(t *testing.T) {
 	}
 }
 
+func TestSettingMgmtSSHKeysJSON(t *testing.T) {
+	var s SettingMgmt
+	payload := `{"key":"mgmt","x_ssh_keys":[{"key":"AAAAB3Nza","date":1730161071042,"name":"Drew","type":"ssh-rsa","comment":"drew@MSI","fingerprint":"f3:e7:a8"}]}`
+	if err := json.Unmarshal([]byte(payload), &s); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	want := SettingMgmtSSHKey{Name: "Drew", Type: "ssh-rsa", Key: "AAAAB3Nza", Comment: "drew@MSI", Date: 1730161071042, Fingerprint: "f3:e7:a8"}
+	if len(s.XSSHKeys) != 1 || s.XSSHKeys[0] != want {
+		t.Fatalf("got %+v, want [%+v]", s.XSSHKeys, want)
+	}
+
+	out, err := json.Marshal(SettingMgmt{Key: "mgmt"})
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if strings.Contains(string(out), "x_ssh_keys") {
+		t.Errorf("nil keys should be omitted so the controller keeps its own, got %s", out)
+	}
+
+	out, err = json.Marshal(SettingMgmt{Key: "mgmt", XSSHKeys: []SettingMgmtSSHKey{{Name: "a", Type: "ssh-rsa", Key: "AAAA"}}})
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if got := string(out); !strings.Contains(got, `"x_ssh_keys":[{"name":"a","type":"ssh-rsa","key":"AAAA"}]`) {
+		t.Errorf("controller-generated fields should be omitted when unset, got %s", got)
+	}
+}
+
 func TestSettingRadiusValidate(t *testing.T) {
 	tests := []struct {
 		name    string

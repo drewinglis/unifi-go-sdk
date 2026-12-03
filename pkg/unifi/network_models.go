@@ -2027,10 +2027,22 @@ type SettingMgmt struct {
 	XSSHUsername            string `json:"x_ssh_username,omitempty"`
 	XSSHPassword            string `json:"x_ssh_password,omitempty"`
 	XSSHBindWildcard        *bool  `json:"x_ssh_bind_wildcard,omitempty"`
+	XSSHKeys                []SettingMgmtSSHKey `json:"x_ssh_keys,omitempty"`
 	BootSound               *bool  `json:"boot_sound,omitempty"`
 	DirectConnectEnabled    *bool  `json:"direct_connect_enabled,omitempty"`
 	UnifiIdpEnabled         *bool  `json:"unifi_idp_enabled,omitempty"`
 	WifimanEnabled          *bool  `json:"wifiman_enabled,omitempty"`
+}
+
+// SettingMgmtSSHKey is an SSH public key the controller pushes to its devices.
+// Date (epoch milliseconds) and Fingerprint are set by the controller.
+type SettingMgmtSSHKey struct {
+	Name        string `json:"name"`
+	Type        string `json:"type"`
+	Key         string `json:"key"`
+	Comment     string `json:"comment,omitempty"`
+	Date        int64  `json:"date,omitempty"`
+	Fingerprint string `json:"fingerprint,omitempty"`
 }
 
 // SettingRadius represents RADIUS server settings for a UniFi site.
