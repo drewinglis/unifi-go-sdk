@@ -195,7 +195,7 @@ Both APIs complete:
 - RADIUS Profiles: `ListRADIUSProfiles`, `GetRADIUSProfile`, `CreateRADIUSProfile`, `UpdateRADIUSProfile`, `DeleteRADIUSProfile`
 - Dynamic DNS: `ListDynamicDNS`, `GetDynamicDNS`, `CreateDynamicDNS`, `UpdateDynamicDNS`, `DeleteDynamicDNS`
 - Device Configuration: `GetDevice`, `GetDeviceByMAC`, `UpdateDevice`, `ForgetDevice` (port overrides, radio overrides, device settings)
-- Users: `ListUsers`, `GetUser`, `CreateUser`, `UpdateUser`, `DeleteUser` (DHCP reservations, device names, blocking)
+- Users: `ListUsers`, `GetUser`, `CreateUser`, `UpdateUser`, `DeleteUser`, `ForgetUser` (DHCP reservations, device names, blocking)
 - Sites: `ListSites`, `GetSite`, `CreateSite`, `UpdateSite`, `DeleteSite`
 - RADIUS Accounts: `ListRADIUSAccounts`, `GetRADIUSAccount`, `CreateRADIUSAccount`, `UpdateRADIUSAccount`, `DeleteRADIUSAccount`
 - Settings: `GetSettingMgmt`, `UpdateSettingMgmt`, `GetSettingRadius`, `UpdateSettingRadius`, `GetSettingUSG`, `UpdateSettingUSG`, `GetSettingSNMP`, `UpdateSettingSNMP`, `GetSettingIPS`, `UpdateSettingIPS`, `GetSettingGuestAccess`, `UpdateSettingGuestAccess`, `GetSettingTeleport`, `UpdateSettingTeleport`, `GetSettingMagicSiteToSiteVPN`, `UpdateSettingMagicSiteToSiteVPN`
