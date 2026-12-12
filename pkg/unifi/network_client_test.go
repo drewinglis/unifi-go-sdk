@@ -5161,6 +5161,60 @@ func TestNetworkClientForgetDevice(t *testing.T) {
 	}
 }
 
+func TestNetworkClientForgetUser(t *testing.T) {
+	var receivedMethod string
+	var receivedCmd map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/auth/login":
+			w.WriteHeader(http.StatusOK)
+		case "/proxy/network/api/s/default/self":
+			w.Header().Set("X-Csrf-Token", "test-csrf-token")
+			w.WriteHeader(http.StatusOK)
+		case "/proxy/network/api/s/default/cmd/stamgr":
+			receivedMethod = r.Method
+			json.NewDecoder(r.Body).Decode(&receivedCmd)
+			response := map[string]any{
+				"meta": map[string]string{"rc": "ok"},
+				"data": []any{},
+			}
+			json.NewEncoder(w).Encode(response)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer server.Close()
+
+	client, _ := NewNetworkClient(NetworkClientConfig{
+		BaseURL:  server.URL,
+		Username: "admin",
+		Password: "password",
+	})
+	client.Login(context.Background())
+
+	if err := client.ForgetUser(context.Background(), "aa:bb:cc:dd:ee:ff"); err != nil {
+		t.Fatalf("ForgetUser() error = %v", err)
+	}
+	if receivedMethod != "POST" {
+		t.Errorf("expected POST, got %q", receivedMethod)
+	}
+	if receivedCmd["cmd"] != "forget-sta" {
+		t.Errorf("expected cmd 'forget-sta', got '%v'", receivedCmd["cmd"])
+	}
+	macs, ok := receivedCmd["macs"].([]any)
+	if !ok || len(macs) != 1 || macs[0] != "aa:bb:cc:dd:ee:ff" {
+		t.Errorf("expected macs [aa:bb:cc:dd:ee:ff], got %v", receivedCmd["macs"])
+	}
+
+	receivedCmd = nil
+	if err := client.ForgetUser(context.Background(), "not-a-mac"); err == nil {
+		t.Error("ForgetUser() with invalid MAC: expected error, got nil")
+	}
+	if receivedCmd != nil {
+		t.Errorf("ForgetUser() with invalid MAC sent a request: %v", receivedCmd)
+	}
+}
+
 func TestNetworkClientSites(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

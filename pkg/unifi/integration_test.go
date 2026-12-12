@@ -222,7 +222,7 @@ func cleanupTestResources(t *testing.T, client *NetworkClient, ctx context.Conte
 	users, _ := client.ListUsers(ctx)
 	for _, u := range users {
 		if strings.HasPrefix(u.Name, testPrefix) {
-			_ = client.DeleteUser(ctx, u.ID)
+			_ = client.ForgetUser(ctx, u.MAC)
 		}
 	}
 
@@ -1104,8 +1104,8 @@ func TestIntegration_Users_CRUD(t *testing.T) {
 		t.Errorf("Expected name %q, got %q", newName, updated.Name)
 	}
 
-	if err := client.DeleteUser(ctx, created.ID); err != nil {
-		t.Fatalf("DeleteUser failed: %v", err)
+	if err := client.ForgetUser(ctx, created.MAC); err != nil {
+		t.Fatalf("ForgetUser failed: %v", err)
 	}
 }
 

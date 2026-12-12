@@ -118,6 +118,7 @@ type NetworkManager interface {
 	CreateUser(ctx context.Context, user *User) (*User, error)
 	UpdateUser(ctx context.Context, id string, user *User) (*User, error)
 	DeleteUser(ctx context.Context, id string) error
+	ForgetUser(ctx context.Context, mac string) error
 
 	// v2 API - Firewall Policies (zone-based firewall)
 	ListFirewallPolicies(ctx context.Context) ([]FirewallPolicy, error)
@@ -1381,8 +1382,25 @@ func (c *NetworkClient) UpdateUser(ctx context.Context, id string, user *User) (
 	return &users[0], nil
 }
 
+// DeleteUser sends DELETE to the user's REST endpoint. The controller answers
+// OK but keeps the client record, including its fixed IP and name; use
+// ForgetUser to remove a client.
 func (c *NetworkClient) DeleteUser(ctx context.Context, id string) error {
 	return c.do(ctx, "DELETE", c.restPathWithID("user", id), nil, nil)
+}
+
+// ForgetUser removes a client record from the controller using the stamgr
+// forget-sta command. If the client is still connected, the controller creates
+// a new record for its MAC without the old configuration.
+func (c *NetworkClient) ForgetUser(ctx context.Context, mac string) error {
+	if !isValidMAC(mac) {
+		return fmt.Errorf("forgetuser: mac must be a valid MAC address")
+	}
+	cmd := map[string]any{
+		"cmd":  "forget-sta",
+		"macs": []string{mac},
+	}
+	return c.do(ctx, "POST", c.cmdPath("stamgr"), cmd, nil)
 }
 
 // FirewallPolicy CRUD operations (v2 API)
